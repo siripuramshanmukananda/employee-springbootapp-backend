@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: EmployeeApp
+  profiles:
+    active: dev
+
+logging:
+  level:
+    root: INFO
+    com.springboot.employee: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%X{traceId}] %-5level %logger{36} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,httpexchanges
+  endpoint:
+    health:
+      show-details: when_authorized
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
