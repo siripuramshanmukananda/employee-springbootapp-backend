@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +23,7 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/employees")
 @RequiredArgsConstructor
 @CrossOrigin("*")
 public class EmployeeController {
@@ -30,17 +31,20 @@ public class EmployeeController {
 	@Autowired
 	private EmployeeService employeeService;
 	
-	@PostMapping("/insertemployee")
+	@PostMapping
+	@PreAuthorize("hasRole('ADMIN')")
 	public EmployeesEntity insertEmployee(@RequestBody EmployeesEntity emp) {
 		return employeeService.insertEmployee(emp);
 	}
 	
-	@GetMapping("/employees")
+	@GetMapping
+	@PreAuthorize("hasAnyRole('ADMIN','USER')")
 	public List<EmployeesEntity> getAllEmployees(){
 		return employeeService.getAllEmployees();
 	}
 	
-	@DeleteMapping("/deleteemployee/{id}")
+	@DeleteMapping("/{id}")
+	@PreAuthorize("hasRole('ADMIN')")
 	public ResponseEntity<?> deleteEmployee(@PathVariable Long id){
 		try {
 			employeeService.deleteEmployee(id);
@@ -50,7 +54,8 @@ public class EmployeeController {
 		}
 	}
 	
-	@GetMapping("/employee/{id}")
+	@GetMapping("/{id}")
+	@PreAuthorize("hasAnyRole('ADMIN','USER')")
 	public ResponseEntity<?> getEmployeeById(@PathVariable Long id){
 		EmployeesEntity emp = employeeService.getEmployeeById(id);
 		if(emp == null) {
@@ -60,7 +65,8 @@ public class EmployeeController {
 		}
 	}
 	
-	@PutMapping("/updateemployee/{id}")
+	@PutMapping("/{id}")
+	@PreAuthorize("hasRole('ADMIN')")
 	public ResponseEntity<?> updateEmployee(@PathVariable Long id, @RequestBody EmployeesEntity emp){
 		EmployeesEntity updatedEntity = employeeService.updateEmployee(id, emp); 
 		
